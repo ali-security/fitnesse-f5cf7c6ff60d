@@ -17,6 +17,8 @@ buildscript {
     dependencies {
         classpath 'info.solidsoft.gradle.pitest:gradle-pitest-plugin:1.3.0'
     }
+    // gradle-bintray-plugin 1.8.4 needs http-builder 0.7.2, which only lived on the retired JCenter
+    configurations.classpath.resolutionStrategy.force 'org.codehaus.groovy.modules.http-builder:http-builder:0.7.1'
 }
 
 plugins {
@@ -28,7 +30,7 @@ plugins {
 
 apply plugin: "info.solidsoft.pitest"
 
-version = new Date().format('yyyyMMdd')
+version = '20200501'
 
 println "Building FitNesse v${project.version}..."
 

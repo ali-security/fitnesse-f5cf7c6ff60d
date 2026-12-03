@@ -8,11 +8,19 @@ cache:
 
 language: java
 
-jdk:
-  - openjdk8
-  - oraclejdk9
-
+# Sealed build: Travis can no longer provision oraclejdk9 / oraclejdk8 and no longer
+# honours dist: trusty, so those two legs install an equivalent JDK tarball instead.
 matrix:
   include:
-    - dist: trusty
-      jdk: oraclejdk8
+    - jdk: openjdk8
+    - env: SEAL_JDK_URL=https://github.com/AdoptOpenJDK/openjdk9-binaries/releases/download/jdk-9.0.4%2B11/OpenJDK9U-jdk_x64_linux_hotspot_9.0.4_11.tar.gz
+    - env: SEAL_JDK_URL=https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u402-b06/OpenJDK8U-jdk_x64_linux_hotspot_8u402b06.tar.gz
+
+before_install:
+  - source .travis/install-jdk.sh
+  - java -version
+
+# Sealed build: print per-test results + summary, then the skip report last.
+script:
+  - ./gradlew -I .travis/test-logging.gradle check
+  - python3 .travis/skip-report.py

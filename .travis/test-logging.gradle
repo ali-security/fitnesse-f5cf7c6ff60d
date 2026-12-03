@@ -1,0 +1,17 @@
+// Init script (sealed build): print per-test results and a per-task summary so the
+// CI log states how many tests ran, passed, failed and were skipped.
+allprojects {
+  tasks.withType(Test) { t ->
+    t.testLogging {
+      events "passed", "skipped", "failed"
+      exceptionFormat "full"
+    }
+    t.afterSuite { desc, result ->
+      if (desc.parent == null) {
+        t.logger.lifecycle("TEST SUMMARY | ${t.path}: ${result.testCount} tests, " +
+            "${result.successfulTestCount} passed, ${result.failedTestCount} failed, " +
+            "${result.skippedTestCount} skipped -> ${result.resultType}")
+      }
+    }
+  }
+}
